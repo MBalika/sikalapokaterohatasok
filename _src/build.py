@@ -9,6 +9,10 @@ JS-karakterláncok) az i18n/en_*.tsv párjai szerint cseréli (i18n/.en/), és a
 változik és nincs hozzá fordítás, az angol build leáll (a hiányzók: i18n/missing.tsv). A magyar forrásba az angolhoz
 szükséges kapcsokat (EN jelző, nyelvváltó, angol tördelési szabályok) az i18n/prep_hu.py teszi bele.
 """
+def _kp(h):  # frissítéskor ugyanott marad az oldal (közös keep-pos.min.js a <head> elején)
+    import pathlib as _p
+    js = (_p.Path(__file__).resolve().parent / 'keep-pos.min.js').read_text(encoding='utf-8')
+    return h if '/*keep-pos*/' in h else h.replace('<head>', '<head>\n<script>' + js + '</script>', 1)
 import os, subprocess, sys, pathlib, re, shutil, glob
 os.environ['ATTRS'] = 'data-sub,data-l'   # a widgetek alcíme és a hős címkéi is fordítandók
 
@@ -95,7 +99,7 @@ def build(src, lang, outname):
     if lang != 'hu':
         for x, y in POST: assert html.count(x) == 1, x; html = html.replace(x, y)
         for s in EN_SITES: html = re.sub(rf'https://{s}\.vercel\.app/?(#[\w-]+)?(?=["\'`])', lambda m, s=s: f'https://{s}.vercel.app/en' + (m.group(1) or ''), html)
-    (R.parent / outname).write_text(html, encoding='utf-8')
+    (R.parent / outname).write_text(_kp(html), encoding='utf-8')
     print(outname, len(html) // 1024, 'KB')
 
 

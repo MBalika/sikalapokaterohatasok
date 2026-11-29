@@ -168,7 +168,7 @@ function initJump() {
     jumpTo(el, true);
   });
   addEventListener('popstate', () => { const el = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (el) jumpTo(el, false); });
-  if (location.hash) {
+  if (location.hash && !(window.__keepPos && window.__keepPos.restoring)) {   // frissítéskor a keep-pos áll vissza
     const el = document.getElementById(decodeURIComponent(location.hash.slice(1)));
     if (el) addEventListener('load', () => jumpTo(el, false), { once: true });
   }
