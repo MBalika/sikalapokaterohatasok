@@ -1,0 +1,77 @@
+# 2026-12-01: Teszt és fogalomtár (rendező játék „Véd vagy árt?”, 4 átírt igaz/hamis, 6 új fogalom, témakörszűrő)
+6fff024	<a href="#top">↑ Back to the top</a>
+958427a	The 48 terms of this module in alphabetical order. Search for a word or filter by effect, and use the “Go to the chapter” link to see where the term appears in the material.
+2c9236a	<span class="k">03 · glossary</span>Terms from A to Z
+f886e5d	The statements follow the order of the chapters, from vibration to frost. Answer each one – your score is shown in the bar at the bottom.
+e5d9201	<span class="k">02 · true/false</span>Forty statements
+eee601d	Each measure or situation appears in one of the chapters. Drag the cards into the right box, or tap a card and then the box.
+01f2ca8	<span class="k">01 · sorting game</span>Protects or harms?
+fbf2e8d	Check how much you remember of the five effects! First decide for fourteen measures whether they protect against damage, then for forty statements whether they are true – every answer is followed by a short explanation. Finally, the searchable glossary helps you revise.
+68af87d	Test and <em>glossary</em>
+d5a5a50	<span class="ch-no">TEST</span><span>sorting game · true/false · glossary</span>
+dc4a0ff	sorting game · true/false · glossary
+f0e99fc	Test and glossary
+ab6c652	The rise of the ground and the foundation caused by growing ice lenses; beneath cold stores it can reach several tens of centimetres over the years.
+281f922	Frost heave
+ec4497c	A “spring” of soil carried to the surface by upward-flowing water; it forms when the gradient reaches the critical value (i<sub>cr</sub> ≈ 1) and the effective stress drops to zero.
+00b21ab	Sand boil
+7660f2d	Classification of the expected damage to a building above a tunnel from the limiting tensile strain caused by the trough: negligible (< 0.05 %), very slight, slight, moderate, severe (> 0.3 %); the category gives the expected crack width.
+665f388	Damage category (Burland)
+6b55402	The amplification factor of the EC8 elastic response spectrum that depends on the ground type: soft soil amplifies the shaking (S = 1.35 for ground type D).
+63ba120	Soil factor (S)
+bcfc4e9	European Macroseismic Scale: a 12-degree intensity scale that measures the effects of an earthquake on people, objects, nature and buildings.
+0993f31	German standard on the effects of vibration on buildings; below 10 Hz the short-term limit of peak particle velocity is 5 mm/s for dwellings, 20 mm/s for industrial buildings and 3 mm/s for sensitive buildings.
+919e075	With poor insulation the ground can freeze to a depth of as much as 6–12 m: the zero isotherm penetrates downwards until the heat flowing from the Earth’s interior makes up the loss.
+21b7854	Beneath a cold store the ground can freeze to a depth of half a metre at most, however poor the insulation.
+2bf368e	There are 130–150 km of explored cellars beneath Eger, and 50–65 km beneath the centre of Pécs.
+2662c26	There are only a few kilometres of cellars beneath Eger.
+8fc8a82	With a 10 % probability – this corresponds to a return period of about 475 years; it is treated as an accidental action.
+715c213	The design earthquake according to EC8 has a 50 % probability of exceedance in 50 years.
+4c15812	The amplitude is ten times larger; the energy is about 32 times larger (10<sup>1.5</sup> ≈ 32).
+23d85ed	An increase of one unit of magnitude means ten times the energy.
+7acb0ad	The escaping water can wash a cavity under the foundations; the leak must be stopped as soon as possible.
+63d48dd	A leaking utility pipe next to the building
+0e298fc	Thicker concrete does not stop the frost; thermal insulation and underfloor heating are needed.
+6f8197c	A thicker reinforced concrete floor slab under the cold store
+33db4fb	A filter is good if it retains the soil but also lets the water through freely (Terzaghi’s filter rule).
+e972909	The finest possible filter layer
+9b7d526	Cloudy, sandy water shows that the soil is being pumped out too – leading to cavities and significant settlement.
+ac0f8f7	Sump pumping in quicksand
+adbe441	The soil around the pile densifies and a settlement crater forms (radius roughly 3·<i>D</i> + <i>L</i>/2) – the neighbouring house may settle.
+2565c7d	Pile driving in loose sand right next to the neighbouring house
+9cce68b	The vibration spreads into the building – it must be separated by a movement joint.
+43c1fa4	The machine foundation is rigidly connected to the floor
+c3537eb	In Hungary usually 0.8 m: the frost does not reach the soil below the foundation base, so there is no frost heave.
+bb5a500	Founding below the frost depth
+a8a1e1d	The soil under the floor stays above freezing, so no ice lenses grow.
+f890f72	Thermal insulation and underfloor heating beneath the cold store floor
+2676ba1	The filter retains the grains; the sand content of the pumped water must be monitored continuously.
+ed155bd	Dewatering with filtered wells in quicksand
+fb1a50f	The vortex around the pier then cannot reach the foundation; after a flood the surroundings of the pier must be inspected.
+e52d809	The bridge pier is founded below the expected scour, and riprap protects the riverbed
+3321399	The cavity must be kept dry: when soaked, rhyodacite tuff loses its strength to a third or a fifth.
+72d3316	Draining rainwater away from above the cellar
+d3961e4	Filling (fly-ash concrete, cement grout, grouting) removes the risk of collapse.
+1fb37c2	Backfilling a disused cellar
+4308120	Detuning avoids resonance: the natural frequency of machine, foundation and soil must not lie close to the operating frequency.
+636e30d	The machine’s operating speed is far from the natural frequency
+0c67fd8	The machine’s vibration then does not spread into the floor and the walls.
+960c2b8	A movement joint separates the machine foundation from the building
+09f36b4	<b>Solution</b>Every measure is now in its place. Use Start again to try once more.
+4b2efd3	<b>Get started!</b>Drag the cards into the right box – or tap a card and then the box.
+f22464c	<b>Done!</b>You have sorted all ${SRT.length} measures, ${st.first} of them at the first attempt.
+c6c9179	<b>✗ Not quite – ${it.t}</b>${it.e}
+0e0a8d2	Sorted: <b>${st.done}/${SRT.length}</b> · right first time: <b>${st.first}</b>
+23e6510	mistake or risk
+512ec77	Does not protect, or harms
+8b6c33b	good solution
+5e4698f	Protects against damage
+9cf3d42	Measures waiting to be sorted
+267d7d4	Solution
+14219de	No match – try a shorter part of a word.
+cf9fd72	Go to the chapter →
+2d69fc7	separate page
+4a0a083	Filter by effect
+852f8f4	Search the terms… (e.g. resonance, filter, frost depth)
+4e58769!	${n} / ${GL.length} terms
+59e63f7	All

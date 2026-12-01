@@ -162,6 +162,7 @@ function initJump() {
     const a = e.target.closest('a[href^="#"]');
     if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const id = decodeURIComponent(a.getAttribute('href').slice(1));
+    if (id === 'top') { e.preventDefault(); jumpTok++; window.scrollTo({ top: 0, behavior: 'smooth' }); try { history.pushState(null, '', location.pathname + location.search); } catch (x) { /* */ } return; }
     const el = id && document.getElementById(id);
     if (!el) return;
     e.preventDefault();
@@ -371,15 +372,110 @@ function initTF() {
 }
 
 /* ---------------------------------------------------------------- fogalomtár */
+// keresés (ékezetfüggetlen), szűrés hatásra, számláló, minden fogalomnál ugrás a helyére
 let GL = [];
 export function defineGlossary(list) { GL = list; }
 function initGloss() {
   const box = $('#gloss'); if (!box || !GL.length) return;
-  const inp = h('input', { class: 'gloss-search', type: 'search', placeholder: `Keresés a ${GL.length} fogalom között…`, 'aria-label': 'Keresés a fogalomtárban' });
-  const dl = h('dl', { class: 'gloss' });
-  const items = GL.slice().sort((a, b) => a.t.localeCompare(b.t, EN ? 'en' : 'hu')).map((g) => { const d = h('div', {}, h('dt', { html: g.t + (g.ch ? `<small>${g.ch}</small>` : '') }), h('dd', { html: g.d })); dl.append(d); return [d, (g.t + ' ' + g.d).toLowerCase()]; });
-  inp.addEventListener('input', () => { const q = inp.value.trim().toLowerCase(); items.forEach(([d, s]) => { d.hidden = !!q && !s.includes(q); }); });
-  box.append(inp, dl);
+  const norm = (x) => x.replace(/<[^>]+>/g, '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const CHS = CHAPTERS.filter((c) => /^CH[1-5]$/.test(c.no));
+  const chOf = (g) => CHS.find((c) => c.no === g.ch) || null;
+  const bar = h('div', { class: 'gl-bar' });
+  const inp = h('input', { class: 'gl-in', type: 'search', placeholder: 'Keresés a fogalmak között… (pl. rezonancia, szűrő, fagyhatár)', 'aria-label': 'Keresés a fogalomtárban' });
+  const cnt = h('span', { class: 'gl-cnt' });
+  bar.append(inp, cnt);
+  const chips = h('div', { class: 'gl-chips', role: 'group', 'aria-label': 'Szűrés hatásra' });
+  const dl = h('dl', { class: 'gl-list' });
+  let topic = 'all';
+  const chip = (k, t, col) => { const b = h('button', { type: 'button', class: k === topic ? 'on' : null, style: col ? `--c:var(--${col})` : null }, t); b.addEventListener('click', () => { topic = k; $$('button', chips).forEach((x) => x.classList.toggle('on', x === b)); render(); }); chips.append(b); };
+  chip('all', 'Mind'); CHS.forEach((c) => chip(c.no, c.nav, c.c));
+  const items = GL.slice().sort((a, b) => a.t.localeCompare(b.t, EN ? 'en' : 'hu')).map((g) => {
+    const c = chOf(g), ext = g.ch === 'külön oldal';
+    const tag = ext ? 'külön oldalon' : c ? `${c.no} · ${c.nav}` : g.ch;
+    const d = h('div', { class: 'gl-i', style: `--c:var(--${ext ? 'c7' : c ? c.c : 'c0'})` },
+      h('span', { class: 'gl-tp' }, tag), h('dt', { html: g.t }),
+      h('dd', {}, h('p', { html: g.d }), g.go ? h('a', { href: '#' + g.go }, 'Ugrás a fejezethez →') : null));
+    return { d, k: ext ? 'CH5' : g.ch, s: norm(g.t + ' ' + g.d) };
+  });
+  const none = h('p', { class: 'gl-none', hidden: true }, 'Nincs találat – próbálj rövidebb szórészletet.');
+  items.forEach((x) => dl.append(x.d)); dl.append(none);
+  const render = () => {
+    const q = norm(inp.value.trim()); let n = 0;
+    items.forEach((x) => { const on = (topic === 'all' || x.k === topic) && (!q || x.s.includes(q)); if (x.d.hidden === on) x.d.hidden = !on; if (on) n++; });
+    const txt = `${n} / ${GL.length} fogalom`; if (cnt.textContent !== txt) cnt.textContent = txt;
+    if (none.hidden !== !!n) none.hidden = !!n;
+  };
+  inp.addEventListener('input', render);
+  render();
+  box.append(bar, chips, dl);
+}
+
+/* ---------------------------------------------------------------- rendező játék */
+let SRT = [];
+export function defineSorter(list) { SRT = list; }
+function initSorter() {
+  const host = $('#srt'); if (!host || !SRT.length) return;
+  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const score = h('span', { class: 'srt-score' });
+  const bSol = h('button', { type: 'button', class: 'srt-btn' }, 'Megoldás'), bRe = h('button', { type: 'button', class: 'srt-btn' }, 'Újrakezdés');
+  const pool = h('div', { class: 'srt-pool', 'aria-label': 'Besorolásra váró intézkedések' });
+  const mkBin = (k, t, sub) => { const b = h('div', { class: 'srt-bin', role: 'button', tabindex: '0', 'data-k': k }, h('div', { class: 'srt-bin-h', html: `<b>${t}</b><small>${sub}</small>` }), h('div', { class: 'srt-bin-l' })); return b; };
+  const binV = mkBin('v', 'Véd a kár ellen', 'jó megoldás'), binA = mkBin('a', 'Nem véd, vagy ront', 'hiba vagy kockázat');
+  const fb = h('div', { class: 'srt-fb', 'aria-live': 'polite' });
+  host.classList.add('srt');
+  host.append(h('div', { class: 'srt-bar' }, score, h('span', { class: 'srt-sp' }), bSol, bRe), pool, h('div', { class: 'srt-bins' }, binV, binA), fb);
+  const bins = [binV, binA];
+  let st, sel = null;
+  const upd = () => { score.innerHTML = `Besorolva: <b>${st.done}/${SRT.length}</b> · elsőre jó: <b>${st.first}</b>`; };
+  const select = (i) => { sel = i; $$('.srt-chip', pool).forEach((c) => c.classList.toggle('sel', +c.dataset.i === i)); bins.forEach((b) => b.classList.toggle('armed', i !== null)); };
+  const binAt = (x, y) => bins.find((b) => { const r = b.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; }) || null;
+  const place = (i, k, quiet) => {
+    const it = SRT[i], c = $(`.srt-chip[data-i="${i}"]`, host); if (!c || c.classList.contains('placed')) return;
+    if (it.k === k) {
+      if (!st.tried.has(i) && !quiet) st.first++;
+      st.done++; c.classList.remove('sel'); c.classList.add('placed');
+      $('.srt-bin-l', k === 'v' ? binV : binA).append(c);
+      if (!quiet) { fb.dataset.s = 'ok'; fb.innerHTML = `<b>✓ ${it.t}</b>${it.e}`; }
+    } else {
+      st.tried.add(i); c.classList.remove('bad'); void c.offsetWidth; c.classList.add('bad');
+      fb.dataset.s = 'bad'; fb.innerHTML = `<b>✗ Nem egészen – ${it.t}</b>${it.e}`;
+    }
+    select(null); upd();
+    if (st.done === SRT.length && !quiet) { fb.dataset.s = 'done'; fb.innerHTML = `<b>Kész!</b>Mind a ${SRT.length} intézkedést besoroltad, ebből ${st.first} elsőre sikerült.`; }
+  };
+  const chip = (i) => {
+    const c = h('button', { type: 'button', class: 'srt-chip', 'data-i': i, html: SRT[i].t });
+    let drag = null;
+    c.addEventListener('pointerdown', (e) => { if (c.classList.contains('placed')) return; drag = { x: e.clientX, y: e.clientY, on: false }; try { c.setPointerCapture(e.pointerId); } catch (x) { /* */ } });
+    c.addEventListener('pointermove', (e) => {
+      if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (!drag.on && Math.hypot(dx, dy) > 6) { drag.on = true; c.classList.add('drag'); select(null); }
+      if (drag.on) { c.style.transform = `translate(${dx}px, ${dy}px)`; const b = binAt(e.clientX, e.clientY); bins.forEach((x) => x.classList.toggle('hover', x === b)); }
+    });
+    c.addEventListener('pointerup', (e) => {
+      if (!drag) return; const was = drag.on; drag = null; c.classList.remove('drag'); c.style.transform = ''; bins.forEach((x) => x.classList.remove('hover'));
+      if (c.classList.contains('placed')) return;
+      if (was) { const b = binAt(e.clientX, e.clientY); if (b) place(i, b.dataset.k); } else select(sel === i ? null : i);
+    });
+    c.addEventListener('pointercancel', () => { drag = null; c.classList.remove('drag'); c.style.transform = ''; });
+    c.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!c.classList.contains('placed')) select(sel === i ? null : i); } });
+    return c;
+  };
+  bins.forEach((b) => {
+    const go = () => { if (sel !== null) place(sel, b.dataset.k); };
+    b.addEventListener('click', go);
+    b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+  });
+  const reset = () => {
+    st = { first: 0, done: 0, tried: new Set() }; sel = null;
+    pool.innerHTML = ''; bins.forEach((b) => { $('.srt-bin-l', b).innerHTML = ''; b.classList.remove('armed'); });
+    shuffle(SRT.map((x, i) => i)).forEach((i) => pool.append(chip(i)));
+    fb.dataset.s = ''; fb.innerHTML = '<b>Kezdd el!</b>Húzd a kártyákat a megfelelő dobozba – vagy koppints egy kártyára, majd a dobozra.';
+    upd();
+  };
+  bRe.addEventListener('click', reset);
+  bSol.addEventListener('click', () => { SRT.forEach((it, i) => place(i, it.k, true)); fb.dataset.s = 'done'; fb.innerHTML = '<b>Megoldás</b>Minden intézkedés a helyére került. Az Újrakezdés gombbal újra próbálhatod.'; });
+  reset();
 }
 
 /* ---------------------------------------------------------------- megjelenés görgetéskor */
@@ -389,7 +485,7 @@ function initReveal() {
 }
 
 export function initUI() {
-  initTheme(); initLang(); initNav(); initStrip(); initHeads(); initVideos(); initYT(); initGallery(); initTabs(); initQuiz(); initTF(); initGloss(); initReveal();
+  initTheme(); initLang(); initNav(); initStrip(); initHeads(); initVideos(); initYT(); initGallery(); initTabs(); initQuiz(); initSorter(); initTF(); initGloss(); initReveal();
   const n = $$('[data-w]').length; const s = $('#statW'); if (s && n) s.textContent = n;
   const nc = $$('.case').length; const sc = $('#statC'); if (sc && nc) sc.textContent = nc;
 }

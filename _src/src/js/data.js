@@ -9,7 +9,7 @@ export const CHAPTERS = [
   { id: 'kimosas', no: 'CH4', nav: 'Kimosás', t: 'A talajvíz kimosó hatása', k: 'apadás · szemcsék · zsomp', c: 'c4', wave: 'flow' },
   { id: 'fagy', no: 'CH5', nav: 'Fagy', t: 'Fagyhatás', k: 'jéglencse · fagyhatár · hűtőház', c: 'c5', wave: 'heave' },
   { id: 'osszegzes', no: 'Σ', nav: 'Összegzés', t: 'Összegzés', k: 'összevetés · videó · hatásdetektív', c: 'c0', wave: 'calm' },
-  { id: 'teszt', no: 'TEST', nav: 'Teszt', t: 'Önellenőrzés', k: 'igaz/hamis · fogalomtár', c: 'c6', wave: 'calm' },
+  { id: 'teszt', no: 'TEST', nav: 'Teszt', t: 'Teszt és fogalomtár', k: 'rendező játék · igaz/hamis · fogalomtár', c: 'c6', wave: 'calm' },
 ];
 
 // Saját animációs videók (video/<n>.html, img/thumb/<n>.jpg)
