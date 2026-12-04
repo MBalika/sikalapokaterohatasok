@@ -16,3 +16,5 @@ if (!/[?&]nohero\b/.test(location.search)) { try { initHero(); } catch (e) { con
 if (/[?&]all\b/.test(location.search)) bootAll(); else bootWidgets();
 startGuard();
 try { LAYOUT.start(); } catch (e) { console.error('Elrendezés hiba', e); }
+
+import './fmtjust.js';

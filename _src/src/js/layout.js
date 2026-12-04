@@ -28,12 +28,13 @@ const RAG3 = (() => {
     while ((n = w.nextNode())) { const t = n.nodeValue; for (let i = 0; i < t.length; i++) { const c = t[i]; if (c !== ' ' && c !== '\u00A0') continue; const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 1); const b = r.getBoundingClientRect(); if (!b.width || b.top >= lastTop - 2) continue; if (b.width > fs * 1.15) big++; else if (b.width > fs * 0.9) mid++; } }
     return big > 0 || mid >= 2;
   }
+  function lines(el) { const r = document.createRange(); r.selectNodeContents(el); const tops = []; for (const q of r.getClientRects()) { if (!q.width || !q.height) continue; if (!tops.some((t) => Math.abs(t - q.top) < q.height * 0.6)) tops.push(q.top); } return tops.length; }
   function check(el) {
     if (!el || !el.isConnected || !el.offsetParent) return;
     const w = el.clientWidth, s = sig(el), m = memo.get(el);
     if (m && m.w === w && m.s === s) { el.classList.toggle('twr', m.res === 'twr'); el.classList.toggle('rag', m.res === 'rag'); return; }
     el.classList.remove('rag', 'twr'); let res = 'ok';
-    if (getComputedStyle(el).textAlign === 'justify' && bad(el)) { el.classList.add('twr'); res = 'twr'; if (bad(el, true)) { el.classList.remove('twr'); el.classList.add('rag'); res = 'rag'; } }
+    if (getComputedStyle(el).textAlign === 'justify' && bad(el)) { el.classList.add('twr'); res = 'twr'; if (lines(el) < 3 && bad(el, true)) { el.classList.remove('twr'); el.classList.add('rag'); res = 'rag'; }   /* a legalább háromsoros blokk mindig sorkizárt marad */ }
     memo.set(el, { w, s, res });
   }
   return { check };

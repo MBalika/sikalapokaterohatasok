@@ -147,6 +147,9 @@ export function select(parent, o) {
   return { el, get v() { return s.value; }, set(v, fire = true) { s.value = v; if (fire) fns.forEach((f) => f(s.value)); }, on(f) { fns.push(f); return this; } };
 }
 
+/** Csak akkor ír a DOM-ba, ha a tartalom változott (különben a képkockánkénti újraírás vibrál, és az őr újra feldolgozza). */
+export function setHTML(el, html) { if (el.__h === html) return false; el.__h = html; el.innerHTML = html; return true; }
+
 /** Kijelző csempe. stat(parent, {label, unit}) → .set(value, state?, text?) ; state: 'ok'|'warn'|'bad'|null */
 export function stat(parent, o) {
   const v = h('div', { class: 'stat-v' });
@@ -323,7 +326,11 @@ export const GUARD = (() => {
     // ezres tagolás
     s = s.replace(/(^|[^\d,.])(\d{1,3}) (\d{3})(?!\d)/g, '$1$2' + NNB + '$3');
     // operátorok
+    // szavak közötti nyíllánc: a nyíl a következő szóhoz tapad, előtte törhet a sor
+    s = s.replace(/([\p{L}\u00AD]{3}[)”]?) → (?=[(„]?[\p{L}\u00AD]{3})/gu, '$1 →' + NB);
     s = s.replace(/ ([=≤≥≈→←×±<>⇒]) /g, NB + '$1' + NB);
+    // sor eleji vagy zárójel utáni relációjel + érték („(≤ 25–30 m)”): a jel nem maradhat a sor végén
+    s = s.replace(/(^|[\s(\u00A0„])([≤≥≈<>~±]) (?=[\p{N}\p{L}(])/gu, '$1$2' + NB);
     s = s.replace(/([\p{N}\p{L})\]′″°²³]) ([+−]) (?=[\p{N}\p{L}(])/gu, '$1' + NB + '$2' + NB);
     s = s.replace(/ \/ /g, NB + '/' + NB);
     // nyitó zárójel / sor eleje után álló operátor a mögötte álló értékhez kötve: (≈ 6,3·10¹³ J)
