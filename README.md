@@ -23,3 +23,7 @@ Helyi szerver a repó gyökerében (`python3 -m http.server 8850`), majd:
 - `jump_h.py <url>` – a menügombok ugrása 1440 és 390 px-en; `perf.py`, `perf1.py` – képkockaidő widgetenként;
 - `scan.py`, `els.py`, `sections.py`, `sheet.py` – fényképezés; `boxcenter.py`, `boxshots.py` – dobozszöveg középre zárása; `mut_h.py`, `mutsrc.py` – tétlen DOM-mutációk.
 - Fordítás karbantartása: `python3 _src/i18n/sync.py snap | miss | prune` (szerkesztés előtt mentés, hiányzók a régi párral, fel nem használt kulcsok törlése).
+
+## Net nélküli használat (2026-12-26)
+
+A gyökérben lévő `sw.js` (az Alapozás-sorozat közös service workere: hálózat az első, a tároló csak net nélkül szolgál ki) és az `offline.json` (az előre elmenthető fájlok listája: tananyag, magyar / angol videók) a `MBalika/BME-Alapozas` repó `_src/pwa/` mappájából való. A service workert és a láblécben látható „Net nélkül is” sávot a közös lábléc (`alapozas-lablec.js`) kezeli – ebben a repóban ehhez más nem kell. Ha új fájl készül vagy fájl szűnik meg (kép, videó, aloldal), a lista frissítése: `python3 <BME-Alapozas>/_src/pwa/offline.py <ennek a repónak a mappája>`. A közös kereső és fogalomtár (bme-alapozas.vercel.app/kereso) adatai ennek az appnak a kész oldalából készülnek: ha a fogalomtár, egy fejezetcím vagy egy horgony változik, ott kell újrafuttatni a `_src/kereso/scrape.mjs`-t és a `build.py`-t.
